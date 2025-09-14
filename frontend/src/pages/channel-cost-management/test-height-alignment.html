@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通道费用管理高度对齐测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+        }
+        
+        .container {
+            padding: 20px;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .stat-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1890ff;
+        }
+        
+        .search-panel {
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .search-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .search-content {
+            height: 40px;
+            background: #fafafa;
+            border: 1px dashed #d9d9d9;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 12px;
+            min-height: 0;
+        }
+        
+        .channel-list {
+            width: 320px;
+            flex-shrink: 0;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 360px);
+        }
+        
+        .channel-header {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+        
+        .channel-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .channel-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .channel-action-btn {
+            padding: 4px 8px;
+            background: #f5f5f5;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+        }
+        
+        .channel-search {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            background: white;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .channel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            background: white;
+        }
+        
+        .channel-item {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .channel-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .channel-item.selected {
+            background-color: #f0f7ff;
+            border-color: #1890ff;
+        }
+        
+        .channel-item-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .channel-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .channel-type {
+            font-size: 11px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        .channel-balance {
+            font-size: 12px;
+            color: #1890ff;
+            font-family: monospace;
+        }
+        
+        .cost-table {
+            flex: 1;
+            background: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 360px);
+        }
+        
+        .table-header {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+        
+        .table-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .table-action-btn {
+            padding: 6px 12px;
+            background: #1890ff;
+            border: 1px solid #1890ff;
+            border-radius: 4px;
+            font-size: 12px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .table-content {
+            flex: 1;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .table-scroll-area {
+            height: calc(100vh - 460px);
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .table-row {
+            display: flex;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+        
+        .table-row:hover {
+            background-color: #fafafa;
+        }
+        
+        .table-cell {
+            flex: 1;
+            padding: 0 8px;
+            font-size: 12px;
+        }
+        
+        .table-cell.message-id {
+            flex: 0 0 90px;
+            font-family: monospace;
+        }
+        
+        .table-cell.type {
+            flex: 0 0 80px;
+        }
+        
+        .table-cell.description {
+            flex: 0 0 140px;
+        }
+        
+        .table-cell.amount {
+            flex: 0 0 120px;
+            text-align: right;
+            font-family: monospace;
+        }
+        
+        .table-cell.balance {
+            flex: 0 0 120px;
+            text-align: right;
+            font-family: monospace;
+        }
+        
+        .table-cell.time {
+            flex: 0 0 140px;
+        }
+        
+        .type-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            color: white;
+        }
+        
+        .type-deposit {
+            background: #52c41a;
+        }
+        
+        .type-withdraw {
+            background: #ff4d4f;
+        }
+        
+        .type-usage {
+            background: #1890ff;
+        }
+        
+        .type-refund {
+            background: #13c2c2;
+        }
+        
+        .amount-positive {
+            color: #52c41a;
+        }
+        
+        .amount-negative {
+            color: #ff4d4f;
+        }
+        
+        .alignment-indicator {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .height-alignment-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #52c41a;
+            opacity: 0.8;
+            bottom: 0;
+        }
+        
+        .optimization-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(24, 144, 255, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .pagination {
+            padding: 16px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .pagination-info {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .pagination-btn {
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            background: white;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .pagination-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .pagination-btn.active {
+            background: #1890ff;
+            border-color: #1890ff;
+            color: white;
+        }
+        
+        .height-info {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .comparison-indicator {
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            background: rgba(255, 77, 79, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 统计卡片行 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-title">通道</div>
+                <div class="stat-value">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">总余额</div>
+                <div class="stat-value">¥11,320.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">总预算</div>
+                <div class="stat-value">¥2,500.00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">总使用量</div>
+                <div class="stat-value">¥1,234.56</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">余额不足</div>
+                <div class="stat-value">1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">超预算</div>
+                <div class="stat-value">0</div>
+            </div>
+        </div>
+        
+        <!-- 搜索面板 -->
+        <div class="search-panel">
+            <div class="search-title">费用记录搜索</div>
+            <div class="search-content">搜索条件配置区域</div>
+        </div>
+        
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 左侧：通道列表 -->
+            <div class="channel-list">
+                <div class="channel-header">
+                    <div class="channel-title">通道列表</div>
+                    <div class="channel-actions">
+                        <div class="channel-action-btn">刷新</div>
+                        <div class="channel-action-btn">+</div>
+                    </div>
+                </div>
+                
+                <div class="channel-search">
+                    <input type="text" class="search-input" placeholder="搜索通道...">
+                </div>
+                
+                <div class="channel-content">
+                    <div class="channel-item selected">
+                        <div class="channel-item-content">
+                            <div class="channel-info">
+                                <div class="channel-name">阿里云短信通道</div>
+                                <div class="channel-type">SMS</div>
+                            </div>
+                            <div class="channel-balance">¥10,500.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel-item">
+                        <div class="channel-item-content">
+                            <div class="channel-info">
+                                <div class="channel-name">腾讯云短信通道</div>
+                                <div class="channel-type">SMS</div>
+                            </div>
+                            <div class="channel-balance">¥820.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel-item">
+                        <div class="channel-item-content">
+                            <div class="channel-info">
+                                <div class="channel-name">企业微信通知通道</div>
+                                <div class="channel-type">WECOM</div>
+                            </div>
+                            <div class="channel-balance">¥0.00</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 预留更多通道的空间 -->
+                    <div style="height: 100px; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 12px;">
+                        预留空间 - 可添加更多通道
+                    </div>
+                </div>
+                
+                <div class="height-alignment-line"></div>
+            </div>
+            
+            <!-- 右侧：费用清单表格 -->
+            <div class="cost-table">
+                <div class="table-header">
+                    <div class="table-title">费用清单 - 阿里云短信通道 (SMS)</div>
+                    <div class="table-actions">
+                        <div class="table-action-btn">余额管理</div>
+                        <div class="table-action-btn">导出</div>
+                    </div>
+                </div>
+                
+                <div class="table-content">
+                    <div class="table-scroll-area">
+                        <!-- 表格头部 -->
+                        <div class="table-row" style="background: #fafafa; font-weight: bold; border-bottom: 2px solid #e8e8e8;">
+                            <div class="table-cell message-id">消息ID</div>
+                            <div class="table-cell type">收支类型</div>
+                            <div class="table-cell description">说明</div>
+                            <div class="table-cell amount">金额</div>
+                            <div class="table-cell balance">余额</div>
+                            <div class="table-cell time">操作时间</div>
+                        </div>
+                        
+                        <!-- 表格数据行 -->
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG001</div>
+                            <div class="table-cell type"><span class="type-tag type-deposit">充值</span></div>
+                            <div class="table-cell description">系统充值</div>
+                            <div class="table-cell amount amount-positive">+¥1,000.000</div>
+                            <div class="table-cell balance">¥10,500.000</div>
+                            <div class="table-cell time">2024-12-19 10:30</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG002</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥10,499.950</div>
+                            <div class="table-cell time">2024-12-19 10:35</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG003</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥10,499.900</div>
+                            <div class="table-cell time">2024-12-19 10:40</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG004</div>
+                            <div class="table-cell type"><span class="type-tag type-refund">退款</span></div>
+                            <div class="table-cell description">系统退款</div>
+                            <div class="table-cell amount amount-positive">+¥50.000</div>
+                            <div class="table-cell balance">¥10,549.900</div>
+                            <div class="table-cell time">2024-12-19 11:00</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG005</div>
+                            <div class="table-cell type"><span class="type-tag type-withdraw">扣费</span></div>
+                            <div class="table-cell description">服务费</div>
+                            <div class="table-cell amount amount-negative">-¥5.000</div>
+                            <div class="table-cell balance">¥10,544.900</div>
+                            <div class="table-cell time">2024-12-19 11:15</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG006</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥10,544.850</div>
+                            <div class="table-cell time">2024-12-19 11:20</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG007</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥10,544.800</div>
+                            <div class="table-cell time">2024-12-19 11:25</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG008</div>
+                            <div class="table-cell type"><span class="type-tag type-deposit">充值</span></div>
+                            <div class="table-cell description">手动充值</div>
+                            <div class="table-cell amount amount-positive">+¥500.000</div>
+                            <div class="table-cell balance">¥11,044.800</div>
+                            <div class="table-cell time">2024-12-19 12:00</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG009</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.750</div>
+                            <div class="table-cell time">2024-12-19 12:05</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG010</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.700</div>
+                            <div class="table-cell time">2024-12-19 12:10</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG011</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.650</div>
+                            <div class="table-cell time">2024-12-19 12:15</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG012</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.600</div>
+                            <div class="table-cell time">2024-12-19 12:20</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG013</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.550</div>
+                            <div class="table-cell time">2024-12-19 12:25</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG014</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.500</div>
+                            <div class="table-cell time">2024-12-19 12:30</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG015</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.450</div>
+                            <div class="table-cell time">2024-12-19 12:35</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG016</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.400</div>
+                            <div class="table-cell time">2024-12-19 12:40</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG017</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.350</div>
+                            <div class="table-cell time">2024-12-19 12:45</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG018</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.300</div>
+                            <div class="table-cell time">2024-12-19 12:50</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG019</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.250</div>
+                            <div class="table-cell time">2024-12-19 12:55</div>
+                        </div>
+                        
+                        <div class="table-row">
+                            <div class="table-cell message-id">MSG020</div>
+                            <div class="table-cell type"><span class="type-tag type-usage">使用</span></div>
+                            <div class="table-cell description">短信发送</div>
+                            <div class="table-cell amount amount-negative">-¥0.050</div>
+                            <div class="table-cell balance">¥11,044.200</div>
+                            <div class="table-cell time">2024-12-19 13:00</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分页 -->
+                <div class="pagination">
+                    <div class="pagination-info">显示 1-20 条，共 45 条记录</div>
+                    <div class="pagination-controls">
+                        <div class="pagination-btn">上一页</div>
+                        <div class="pagination-btn active">1</div>
+                        <div class="pagination-btn">2</div>
+                        <div class="pagination-btn">3</div>
+                        <div class="pagination-btn">下一页</div>
+                    </div>
+                </div>
+                
+                <div class="height-alignment-line"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 高度信息 -->
+    <div class="height-info">
+        📏 修复后高度计算:
+        <br>
+        通道列表: calc(100vh - 360px)
+        <br>
+        费用清单: calc(100vh - 360px)
+        <br>
+        表格滚动: calc(100vh - 460px)
+    </div>
+    
+    <!-- 对比信息 -->
+    <div class="comparison-indicator">
+        🔧 修复前问题:
+        <br>
+        通道列表: calc(100vh - 320px)
+        <br>
+        费用清单: calc(100vh - 320px)
+        <br>
+        结果: 通道列表比费用清单高
+    </div>
+    
+    <!-- 对齐指示器 -->
+    <div class="alignment-indicator">
+        ✅ 高度对齐已修复
+        <br>
+        📏 统一高度: calc(100vh - 360px)
+        <br>
+        🔧 表格滚动: calc(100vh - 460px)
+        <br>
+        🎯 完美对齐
+    </div>
+    
+    <!-- 优化指示器 -->
+    <div class="optimization-indicator">
+        🎯 修复效果：通道列表和费用清单高度完全一致
+    </div>
+    
+    <script>
+        // 添加一些交互效果
+        document.querySelectorAll('.channel-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除其他选中状态
+                document.querySelectorAll('.channel-item').forEach(i => i.classList.remove('selected'));
+                // 添加当前选中状态
+                this.classList.add('selected');
+                
+                // 更新表格标题
+                const channelName = this.querySelector('.channel-name').textContent;
+                const channelType = this.querySelector('.channel-type').textContent;
+                document.querySelector('.table-title').textContent = `费用清单 - ${channelName} (${channelType})`;
+            });
+        });
+        
+        // 显示布局信息
+        console.log('高度对齐修复:');
+        console.log('- 通道列表高度: calc(100vh - 360px)');
+        console.log('- 费用清单高度: calc(100vh - 360px)');
+        console.log('- 表格滚动高度: calc(100vh - 460px)');
+        console.log('- 高度对齐: ✅ 已修复');
+        
+        // 检查高度对齐
+        function checkHeightAlignment() {
+            const channelList = document.querySelector('.channel-list');
+            const costTable = document.querySelector('.cost-table');
+            
+            const channelHeight = channelList.offsetHeight;
+            const tableHeight = costTable.offsetHeight;
+            
+            const difference = Math.abs(channelHeight - tableHeight);
+            
+            if (difference < 2) {
+                console.log('✅ 高度对齐检查通过，差异:', difference.toFixed(2), 'px');
+            } else {
+                console.log('❌ 高度对齐检查失败，差异:', difference.toFixed(2), 'px');
+            }
+        }
+        
+        // 页面加载完成后检查对齐
+        window.addEventListener('load', checkHeightAlignment);
+    </script>
+</body>
+</html>
+
+
+
+

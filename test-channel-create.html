@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通道创建测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #1890ff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #40a9ff;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>通道创建测试</h1>
+    
+    <form id="channelForm">
+        <div class="form-group">
+            <label for="name">通道名称:</label>
+            <input type="text" id="name" name="name" value="测试前端通道" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="type">通道类型:</label>
+            <select id="type" name="type" required>
+                <option value="sms">短信</option>
+                <option value="email">邮件</option>
+                <option value="wechat">微信</option>
+                <option value="dingtalk">钉钉</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="vendor">供应商:</label>
+            <input type="text" id="vendor" name="vendor" value="阿里云" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="hasCostTag">收费标签:</label>
+            <select id="hasCostTag" name="hasCostTag">
+                <option value="false">免费</option>
+                <option value="true">收费</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="costPerMessage">单条成本:</label>
+            <input type="number" id="costPerMessage" name="costPerMessage" value="0.05" step="0.01" min="0">
+        </div>
+        
+        <div class="form-group">
+            <label for="monthlyBudget">月度预算:</label>
+            <input type="number" id="monthlyBudget" name="monthlyBudget" value="1000" step="0.01" min="0">
+        </div>
+        
+        <div class="form-group">
+            <label for="currentBalance">当前余额:</label>
+            <input type="number" id="currentBalance" name="currentBalance" value="500" step="0.01" min="0">
+        </div>
+        
+        <button type="button" onclick="createChannel()">创建通道</button>
+        <button type="button" onclick="getCostChannels()">获取收费通道</button>
+        <button type="button" onclick="clearResult()">清空结果</button>
+    </form>
+    
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:50033/api';
+        
+        async function createChannel() {
+            const form = document.getElementById('channelForm');
+            const formData = new FormData(form);
+            
+            const data = {
+                name: formData.get('name'),
+                type: formData.get('type'),
+                vendor: formData.get('vendor'),
+                hasCostTag: formData.get('hasCostTag') === 'true',
+                costPerMessage: parseFloat(formData.get('costPerMessage')) || 0,
+                monthlyBudget: parseFloat(formData.get('monthlyBudget')) || 0,
+                currentBalance: parseFloat(formData.get('currentBalance')) || 0,
+                config: {}
+            };
+            
+            console.log('提交数据:', data);
+            
+            try {
+                const response = await fetch(`${API_BASE}/channel/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                console.log('API响应:', result);
+                
+                displayResult(result, response.ok);
+            } catch (error) {
+                console.error('请求失败:', error);
+                displayResult({ message: '请求失败: ' + error.message }, false);
+            }
+        }
+        
+        async function getCostChannels() {
+            try {
+                const response = await fetch(`${API_BASE}/channel/query?hasCostTag=true&pageSize=10`);
+                const result = await response.json();
+                console.log('收费通道列表:', result);
+                
+                if (result.code === 200) {
+                    const channels = result.data.list;
+                    let html = '<h3>收费通道列表:</h3>';
+                    html += `<p>总数: ${channels.length}</p>`;
+                    html += '<ul>';
+                    channels.forEach((channel, index) => {
+                        html += `<li>${index + 1}. ${channel.name} (${channel.vendor}) - 收费: ${channel.hasCostTag} - 成本: ¥${channel.costPerMessage}</li>`;
+                    });
+                    html += '</ul>';
+                    displayResult({ message: html }, true);
+                } else {
+                    displayResult(result, false);
+                }
+            } catch (error) {
+                console.error('获取收费通道失败:', error);
+                displayResult({ message: '获取收费通道失败: ' + error.message }, false);
+            }
+        }
+        
+        function displayResult(result, success) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result ' + (success ? 'success' : 'error');
+            
+            if (success) {
+                if (typeof result.message === 'string' && result.message.includes('<h3>')) {
+                    resultDiv.innerHTML = result.message;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3>操作成功</h3>
+                        <p>消息: ${result.message}</p>
+                        <p>数据: ${JSON.stringify(result.data, null, 2)}</p>
+                    `;
+                }
+            } else {
+                resultDiv.innerHTML = `
+                    <h3>操作失败</h3>
+                    <p>错误: ${result.message}</p>
+                    <p>详情: ${JSON.stringify(result, null, 2)}</p>
+                `;
+            }
+        }
+        
+        function clearResult() {
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        // 页面加载时自动获取收费通道列表
+        window.onload = function() {
+            getCostChannels();
+        };
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,144 @@
+/* 消息队列页面样式 */
+
+.message-queue-page {
+  padding: 16px;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+}
+
+.message-queue-page .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.message-queue-page .ant-card-head {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px 8px 0 0;
+}
+
+.message-queue-page .ant-card-head-title {
+  color: white;
+  font-weight: 600;
+}
+
+.message-queue-page .ant-statistic-title {
+  font-size: 14px;
+  color: #666;
+}
+
+.message-queue-page .ant-statistic-content {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* 队列配置卡片样式 */
+.queue-config-card {
+  transition: all 0.3s ease;
+  border: 1px solid #e8e8e8;
+}
+
+.queue-config-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.queue-config-card .ant-card-body {
+  padding: 12px;
+}
+
+/* 状态标签样式 */
+.status-tag {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+/* 进度条样式 */
+.queue-progress {
+  margin: 8px 0;
+}
+
+/* 表格样式优化 */
+.message-queue-page .ant-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.message-queue-page .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #333;
+}
+
+.message-queue-page .ant-table-tbody > tr:hover > td {
+  background-color: #f5f5f5;
+}
+
+/* 操作按钮样式 */
+.action-button {
+  margin-right: 8px;
+}
+
+.action-button:last-child {
+  margin-right: 0;
+}
+
+/* 统计卡片样式 */
+.stats-card {
+  text-align: center;
+  padding: 16px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .message-queue-page {
+    padding: 8px;
+  }
+  
+  .message-queue-page .ant-col {
+    margin-bottom: 8px;
+  }
+  
+  .message-queue-page .ant-table {
+    font-size: 12px;
+  }
+}
+
+/* 深色主题适配 */
+@media (prefers-color-scheme: dark) {
+  .message-queue-page {
+    background-color: #141414;
+  }
+  
+  .message-queue-page .ant-card {
+    background-color: #1f1f1f;
+    border-color: #303030;
+  }
+  
+  .message-queue-page .ant-table {
+    background-color: #1f1f1f;
+  }
+  
+  .message-queue-page .ant-table-thead > tr > th {
+    background: #262626;
+    color: #fff;
+  }
+  
+  .message-queue-page .ant-table-tbody > tr > td {
+    background-color: #1f1f1f;
+    color: #fff;
+  }
+  
+  .message-queue-page .ant-table-tbody > tr:hover > td {
+    background-color: #262626;
+  }
+}

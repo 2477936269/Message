@@ -1,0 +1,49 @@
+{
+  "name": "message-distribution-system",
+  "version": "1.0.0",
+  "description": "消息分发系统 - 集中式消息分发服务",
+  "main": "backend/app.js",
+  "scripts": {
+    "start": "./run.sh",
+    "stop": "./stop.sh",
+    "restart": "./restart.sh",
+    "dev": "./run.sh",
+    "build": "cd frontend && npm run build",
+    "install-all": "cd backend && npm install && cd ../frontend && npm install",
+    "backend": "cd backend && npm start",
+    "frontend": "cd frontend && npm start",
+    "test": "cd backend && npm test",
+    "lint": "cd backend && npm run lint",
+    "lint:fix": "cd backend && npm run lint:fix"
+  },
+  "keywords": [
+    "message",
+    "distribution",
+    "notification",
+    "sms",
+    "email",
+    "wechat",
+    "fullstack"
+  ],
+  "author": "Message Distribution Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/company/message-distribution-system.git"
+  },
+  "bugs": {
+    "url": "https://github.com/company/message-distribution-system/issues"
+  },
+  "homepage": "https://github.com/company/message-distribution-system#readme",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "dependencies": {
+    "axios": "^1.11.0"
+  }
+}
